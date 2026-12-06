@@ -15,7 +15,7 @@ Scope: `webhooks:manage`.
 | `POST /v1/webhooks/{id}/resume` | resume a paused one |
 | `POST /v1/webhooks/{id}/ping` | send a test delivery now |
 
-Every app's webhooks are on its page under **Developers › Apps**: add an endpoint there (its signing secret is shown once), send a test delivery, see each delivery attempt with its status and timing, and resume or remove it.
+Every app's webhooks are on its page under **Developers › Apps**: add an endpoint there (its signing secret is shown once), send a test delivery, see each delivery attempt with its status and timing, **resend** one, and resume or remove it.
 
 ## Subscribe
 
@@ -112,7 +112,7 @@ export function verify(secret: string, body: string, header: string, tolerance =
 - **Order** is not guaranteed. Use `occurred_at`.
 - A failed delivery is retried after 1 minute, 5 minutes, 30 minutes, 2 hours, 12 hours and 24 hours.
 - After the last try, the delivery is given up and the webhook is **paused**. A `webhook.failed` event is recorded and your firm's admins are told in the console. Nothing more is queued while it is paused.
-- Resume it with `POST /v1/webhooks/{id}/resume` or in the console. A delivery that was given up is not sent again; it is on the record, so fetch what you missed with [`GET /v1/events`](/read/record#list-events).
+- Resume it with `POST /v1/webhooks/{id}/resume` or in the console. A delivery that was given up is not sent again by itself: **Resend** it from the app's page (the same body, a fresh round of tries), or fetch what you missed with [`GET /v1/events`](/read/record#list-events). Test traffic, and an event the webhook does not take, cannot be resent.
 
 ## Example: open a case for each new alert
 
