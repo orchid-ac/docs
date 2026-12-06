@@ -50,6 +50,7 @@
             "pages": [
               "index",
               "getting-started/quickstart",
+              "getting-started/apps",
               "getting-started/keys-and-scopes",
               "getting-started/concepts",
               "getting-started/deployments"

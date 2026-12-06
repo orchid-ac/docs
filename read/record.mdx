@@ -5,14 +5,14 @@ description: "List events, fetch one with its text, read a thread, search, and e
 
 | | Scope |
 | --- | --- |
-| `GET /v1/events` | `events:read:own` (your connection's events) or `record:read` (everything) |
+| `GET /v1/events` | `events:read:own` (your app's events) or `record:read` (everything) |
 | `GET /v1/events/{id}` | the same |
 | `GET /v1/record/threads/{id}` | the same |
 | `GET /v1/export/events` | the same |
 | `GET /v1/record/search` | `record:read` |
 | `GET /v1/record/kinds` | any key |
 
-A key with only `events:read:own` sees the events its own connection sent, and nothing else. Every read is itself an event (`api.read`), so the audit log shows who read what with which key.
+A key with only `events:read:own` sees the events its own app sent, and nothing else. Every read is itself an event (`api.read`), so the audit log shows who read what with which key.
 
 ## List events
 
@@ -25,7 +25,7 @@ GET /v1/events?kinds=dev.agent.run,x.deal_desk.approval&since=2026-11-01T00:00:0
 | `kinds` | comma-separated kinds |
 | `person` | a person id: their own events |
 | `thread` | one thread |
-| `source` | one connection (with `record:read`) |
+| `source` | one app or connection (with `record:read`) |
 | `since`, `until` | ISO 8601 times |
 | `before` | the `next` of the previous page |
 | `limit` | 1 to 500, default 100 |
@@ -68,7 +68,7 @@ GET /v1/record/threads/run-8812
  "events": [ {"kind": "ai.request", "...": "...", "text": null}, {"kind": "dev.tool_call", "text": "..."} ]}
 ```
 
-Every event in the thread, oldest first, each with its whole text. With `events:read:own` only, the thread holds only your connection's events.
+Every event in the thread, oldest first, each with its whole text. With `events:read:own` only, the thread holds only your app's events.
 
 ## Search
 

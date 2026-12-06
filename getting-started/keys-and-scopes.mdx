@@ -1,50 +1,56 @@
 ---
-title: "Keys and scopes"
-description: "Connection keys, what each scope allows, expiry, rotation and revocation."
+title: "Keys and access"
+description: "App keys, what each can do, who can give what, test keys, expiry, rotation and revocation."
 ---
 
-Every call to the developer API uses a **connection key**: `Authorization: Bearer osk_...`. A key belongs to one of your firm's own connections (the agent or system that uses it), and says what it may do.
+Every call to the developer API uses an **app key**: `Authorization: Bearer osk_...`. A key belongs to one of your firm's [apps](/getting-started/apps) and says what it may do.
 
-## Connections
+## Who makes keys
 
-A connection is what sends or reads: "Pricing agents", "Case system", "Data warehouse". An admin adds one under **Admin › Developers**. Each connection has:
+Admins and **developers** work in **Developers** (an admin gives someone the Developer role in the org chart). A developer builds apps and makes their keys, but never sees people's content: a key that reads the full record, works the alert queue, or runs AI employees as someone else is made by an admin.
+
+A developer who needs one of those asks for it: tick the access in **New key** and the button becomes **Ask an admin**, with a note saying why. Your firm's admins are alerted and **Approve** or **Decline** it on the app's page. Once approved, the developer who asked sees **Make the key** and gets that one key, with exactly the access approved. Every step is on the record.
+
+Each app has:
 
 - up to 10 keys at a time, so you can rotate;
 - a **Receiving** switch. Off, its keys still authenticate, but every batch it sends gets a `403` and nothing is recorded;
-- its events, volume and last event, shown in the console;
-- the webhooks its keys made.
+- its activity, its requests ([Logs](#logs)) and its webhooks, on its page.
 
-Removing a connection revokes all its keys. What it already sent is kept: events are never deleted.
+Removing an app revokes all its keys. What it already sent is kept: events are never deleted.
 
-## Scopes
+## Access
 
-Every key can send events and read back its own. Everything else is given by an admin when the key is made, and cannot be added later. To change what a key may do, make a new key and revoke the old one.
+Every key sends its app's activity and reads back what it sent. Anything more is chosen when the key is made, in words in the console, and cannot be added later: to change what a key may do, make a new key and revoke the old one.
 
-| Scope | Allows | Given by default |
+| In the console | Scopes | Who can give it |
 | --- | --- | --- |
-| `events:write` | [Send events](/send/events), [contents](/send/contents), [describe agents](/send/agents#describing-an-agent) | yes |
-| `events:read:own` | [Read back](/read/record) the events this connection sent | yes |
-| `record:read` | Read the firm's whole record: every event, thread and passage, of every kind | no |
-| `metrics:read` | [Daily counts](/read/metrics) and [your agents' figures](/read/metrics#agents), with no content | no |
-| `cost:read` | [Spend, savings, KPIs and impact](/read/cost) | no |
-| `governance:read` | The [alert queue](/read/alerts) (titles, not content) | no |
-| `alerts:write` | [Assign, comment on and close alerts](/act/alerts) | no |
-| `actions:write` | [Create and move insight actions](/act/insight-actions) | no |
-| `runs:write` | [Start and answer AI employee runs](/act/agent-runs), as one named person | no |
-| `webhooks:manage` | [Make and remove webhooks](/act/webhooks) | no |
+| Sends its activity (always) | `events:write`, `events:read:own` | developers and admins |
+| Read reports and costs (no content) | [`metrics:read`](/read/metrics), [`cost:read`](/read/cost) | developers and admins |
+| Manage insight actions | [`actions:write`](/act/insight-actions) | developers and admins |
+| Tell it when things happen | [`webhooks:manage`](/act/webhooks) | developers and admins |
+| Start and answer AI employee runs | [`runs:write`](/act/agent-runs) + `run_as` | developers (as themselves), admins (as anyone) |
+| Work the alert queue | [`governance:read`](/read/alerts), [`alerts:write`](/act/alerts) | admins |
+| Read the full record | [`record:read`](/read/record) | admins |
+
+An app's [type](/getting-started/apps) chooses its starting access: a Reporting app starts with reports and costs, an Automation with webhooks and insight actions.
 
 <Warning>
   `record:read` reads everyone's recorded email, chats and AI conversations. Give it only to a system your compliance team owns.
 </Warning>
 
-A request without the scope it needs gets `403` with code `missing_scope`, naming the scope.
+A request without the scope it needs gets `403` with code `missing_scope`, naming the scope. A developer asking for one only an admin gives gets `403` `needs_admin`.
+
+## Test keys
+
+A **test key** is for building against a live install. What it sends is recorded and marked (`attrs.test`): it shows on the app's page and in Logs, but is never counted in Insights or the organisation, never checked by your firm's rules, and never sent to webhooks. A test key sends and reads back its own events only. Its batches answer `{"recorded": n, "duplicates": n, "test": true}`.
 
 ## Making a key
 
-In the console, **Admin › Developers**, then **New key** under a connection. Or with the admin API (a console session or an admin's Orchid API key):
+In the console, open the app under **Developers › Apps** and choose **New key**. Or with the admin API (a console session):
 
 ```bash
-curl -X POST https://app.orchid.ac/v1/org/connections/$CONNECTION_ID/keys \
+curl -X POST https://app.orchid.ac/v1/org/connections/$APP_ID/keys \
   -H "Authorization: Bearer $ORCHID_ADMIN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"scopes": ["cost:read", "metrics:read", "webhooks:manage"], "expires_in_days": 365}'
@@ -61,13 +67,18 @@ curl -X POST https://app.orchid.ac/v1/org/connections/$CONNECTION_ID/keys \
 | `scopes` | optional | the scopes beyond the defaults |
 | `expires_in_days` | optional | 1 to 730. The key stops working by itself then. Omit for a key that does not expire. |
 | `run_as` | with `runs:write` only | the Orchid user id of the person AI employee runs started with this key run as |
+| `test` | optional | `true` for a [test key](#test-keys) (no scopes beyond the defaults) |
 
 ## Rotation and revocation
 
-1. Make a new key with the same scopes.
+1. Make a new key with the same access.
 2. Deploy it.
-3. Revoke the old one: **Revoke** in the console, or `DELETE /v1/org/connections/{id}/keys/{key_id}`.
+3. Revoke the old one: **Revoke** on the app's page, or `DELETE /v1/org/connections/{app_id}/keys/{key_id}`.
 
 A revoked or expired key stops working within a minute.
 
-Every read and change made with a key is in your audit log.
+## Logs
+
+Every request made with an app key is in **Developers › Logs** and on the app's page: when, the route, the status, the error code, and for a batch how many events were recorded. A refused request keeps what was sent, and what it was told, for 30 days; an accepted one keeps no body. The key itself is never kept.
+
+Every read and change made with a key is also in your audit log.

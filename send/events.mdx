@@ -58,9 +58,10 @@ An id that names nobody is refused rather than guessed, because a mistyped id sh
 | Status | Meaning |
 | --- | --- |
 | `200 {"recorded": n, "duplicates": m}` | `n` were new, `m` had been recorded before |
-| `400` | the batch was refused and **nothing in it was recorded**. The message names the item: `event 3: attrs.amount must be number`. Fix it and send the whole batch again. |
-| `401` | not a connection key, or a revoked or expired one |
-| `403` | the connection is paused (its **Receiving** switch is off) |
+| `400` | the batch was refused and **nothing in it was recorded** (what you sent is in **Developers › Logs** for 30 days). The message names the item: `event 3: attrs.amount must be number`. Fix it and send the whole batch again. |
+| `400` | a kind your [app's type](/getting-started/apps) does not send: `event 0: Deal desk CRM is a System feed app, which sends system.record, x.*; not dev.agent.run`. Nothing was recorded. |
+| `401` | not a app key, or a revoked or expired one |
+| `403` | the app is paused (its **Receiving** switch is off) |
 | `413` | more than 10 MB: send fewer events at once |
 | `429` | too many requests or events: wait and retry |
 
@@ -79,7 +80,7 @@ The same `ref` sent by two of your connections is two events. When you read even
 ## Limits
 
 - 1,000 events and 10 MB a request.
-- 60,000 events a minute per connection.
+- 60,000 events a minute per app.
 - Requests: your deployment's rate for any key, 400 a minute unless it sets otherwise.
 - Keep `attrs` small: numbers, labels and ids. Put words in `text`.
 

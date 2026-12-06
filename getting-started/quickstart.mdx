@@ -3,11 +3,25 @@ title: "Quickstart"
 description: "Send an event from your own agent, read it back, and see what it cost, in ten minutes."
 ---
 
-You need to be an admin of your firm in Orchid for the first two steps. After that, everything runs with the key.
+You need to be an admin or a **developer** in your firm's Orchid (an admin gives the Developer role in the org chart). After that, everything runs with the key.
 
-## 1. Define an event type
+## 1. Make an app
 
-Your own kinds of event are named `x.<something>`, in lower case. Go to **Admin › Developers › Event types › New type**, or call the admin API with your console session:
+Each thing you build on Orchid is an **app**. Go to **Developers › Apps › New app**, pick its type -- **Agent** for this quickstart -- name it, such as "Pricing agent", and choose whose work it is. You get its first key (`osk_...`). Copy it now: Orchid keeps only a fingerprint, so it cannot be shown again.
+
+```bash
+export ORCHID_KEY=osk_...
+```
+
+The type says what the app may send: an Agent sends its runs (`dev.agent.*`) and your own kinds. See [Apps](/getting-started/apps).
+
+<Tip>
+  Building against a live install? Make a **test key** on the app's page: what it sends is shown there and in Logs, marked, and never counted, checked by your rules or sent to webhooks.
+</Tip>
+
+## 2. Define a type of your own (optional)
+
+Your own kinds are named `x.<something>`, in lower case. Go to **Developers › Data types › New type**, or call the admin API with your console session:
 
 ```bash
 curl -X PUT https://app.orchid.ac/v1/org/event-types/x.deal_desk.approval \
@@ -22,19 +36,9 @@ curl -X PUT https://app.orchid.ac/v1/org/event-types/x.deal_desk.approval \
       }'
 ```
 
-`counts_as` decides what Orchid does with the events without any further code. `governance` means your firm's rules run on their text. See [Event types](/send/event-types).
+`counts_as` decides what Orchid does with them without further code: `governance` means your firm's rules run on their text. See [Data types](/send/event-types). **Test an example** on that page tells you whether an event would be accepted, without recording it.
 
-If you only want to report your agents' runs, skip this step: the built-in [agent kinds](/send/agents) need no definition.
-
-## 2. Add a connection and make a key
-
-Go to **Admin › Developers › Send your own events › Add**. Name it after what will send the events, such as "Pricing agents". You get a key (`osk_...`). Copy it now: it cannot be shown again.
-
-A new key can send events and read back its own. To read cost or alerts, or to make webhooks, make a key with more [scopes](/getting-started/keys-and-scopes).
-
-```bash
-export ORCHID_KEY=osk_...
-```
+To report only your agents' runs, skip this step: the built-in [agent kinds](/send/agents) need no definition.
 
 ## 3. Send events
 
@@ -65,7 +69,7 @@ Send the same batch again and you get `{"recorded": 0, "duplicates": 2}`: an eve
 curl "https://app.orchid.ac/v1/events?kinds=dev.agent.run" -H "Authorization: Bearer $ORCHID_KEY"
 ```
 
-The events also appear in the console: in the audit log, in people's activity, and under your rules.
+The events also appear in the console: on the app's page, in the audit log, in people's activity, and under your rules. Every request you make is in **Developers › Logs**; a refused one keeps what you sent for 30 days, so you can see why.
 
 ## 5. See what your agent cost
 

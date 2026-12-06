@@ -36,7 +36,7 @@ flowchart LR
     O[Webhook outbox]
     P[Governance, Insights, Archive]
   end
-  A -- connection key --> W
+  A -- app key --> W
   S -- push or polled --> W
   W --> F
   F --> P
@@ -52,8 +52,8 @@ Everything goes through one record, kept where the rest of your firm's records a
 ## Start here
 
 <Steps>
-  <Step title="Make a connection and a key">
-    An admin adds a connection under **Admin › Developers** and makes a key with the scopes it needs. See [Keys and scopes](/getting-started/keys-and-scopes).
+  <Step title="Make an app and a key">
+    A developer or admin makes an app under **Developers › Apps** and a key with the access it needs. See [Apps](/getting-started/apps) and [Keys and access](/getting-started/keys-and-scopes).
   </Step>
   <Step title="Send your first event">
     Define an event type and send a batch. See the [Quickstart](/getting-started/quickstart).
