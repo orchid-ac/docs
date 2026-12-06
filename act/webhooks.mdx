@@ -10,12 +10,12 @@ Scope: `webhooks:manage`.
 | | |
 | --- | --- |
 | `POST /v1/webhooks` | subscribe a URL |
-| `GET /v1/webhooks` | this connection's webhooks |
+| `GET /v1/webhooks` | this app's webhooks |
 | `DELETE /v1/webhooks/{id}` | remove one |
 | `POST /v1/webhooks/{id}/resume` | resume a paused one |
 | `POST /v1/webhooks/{id}/ping` | send a test delivery now |
 
-Admins see every connection's webhooks under **Admin › Developers**, and can resume or remove them there.
+Every app's webhooks are on its page under **Developers › Apps**: add an endpoint there (its signing secret is shown once), send a test delivery, see each delivery attempt with its status and timing, and resume or remove it.
 
 ## Subscribe
 
@@ -41,11 +41,11 @@ The `secret` signs every delivery. It is shown in this answer only.
 | `kinds` | required | 1 to 50 kinds, or a prefix ending in `.*`: `x.deal_desk.*`, `dev.*` |
 | `match` | optional | up to 10 fields that must all hold: `kind`, `source_id`, `actor_id`, `thread_id` or `attrs.<field>` |
 
-Up to 20 webhooks a connection.
+Up to 20 webhooks an app.
 
 ### What a key may subscribe to
 
-Without `record:read`, a key hears Orchid's own changes (alerts, rule matches, budgets, insight actions, tasks, AI employee runs) and the events its own connection sent. Anything else, such as email, chat or model calls, needs `record:read`.
+Without `record:read`, a key hears Orchid's own changes (alerts, rule matches, budgets, insight actions, tasks, AI employee runs) and the events its own app sent. Anything else, such as email, chat or model calls, needs `record:read`.
 
 ## A delivery
 

@@ -112,7 +112,7 @@ def llm_for(run_id: str) -> Anthropic:
 
 </CodeGroup>
 
-The model calls use a person's Orchid API key, not a connection key: the call is that person's, under their limits and budget. A header that is not well formed (an agent name with spaces, a run id over 200 characters) is left out rather than refusing the call.
+The model calls use a person's Orchid API key, not a app key: the call is that person's, under their limits and budget. A header that is not well formed (an agent name with spaces, a run id over 200 characters) is left out rather than refusing the call.
 
 ## How runs are measured
 
